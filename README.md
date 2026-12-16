@@ -1,6 +1,6 @@
 # 面向工业故障诊断与 Agent 工具调用的 Qwen 小模型蒸馏、QLoRA 微调与 vLLM 部署
 
-本项目构建了一套在**单卡 8GB 显存（RTX 4060 Laptop）**原生 Ubuntu 环境下可完整复现的垂直领域小模型工程闭环：从**结构化信息抽取（IE）数据构造**、**Teacher 模型多轮工具调用轨迹蒸馏与 Rejection Sampling 清洗**、**QLoRA 联合微调与消融实验**，到 **vLLM 动态多 LoRA 挂载 + Prefix Caching 部署**，最终接入 [`MCPAgent`](../MCPAgent) 40 题 5 大类评测体系完成端到端闭环验证。
+本项目构建了一套在**单卡 8GB 显存（RTX 4060 Laptop）**原生 Ubuntu 环境下可完整复现的垂直领域小模型工程闭环：从**结构化信息抽取（IE）数据构造**、**Teacher 模型多轮工具调用轨迹蒸馏与 Rejection Sampling 清洗**、**QLoRA 联合微调与消融实验**，到 **vLLM 动态多 LoRA 挂载 + Prefix Caching 部署**，最终接入 [`MCPAgent`](https://github.com/Tiny-Stars-717/industrial-fault-graphrag-mcp) 40 题 5 大类评测体系完成端到端闭环验证。
 
 > **双仓库联动**：本项目负责离线数据工程、模型微调与私有化推理服务；在线 GraphRAG + MCP 工具编排与前端交互见配套仓库 `MCPAgent`。
 

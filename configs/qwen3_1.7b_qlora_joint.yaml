@@ -1,5 +1,5 @@
 ### model
-model_name_or_path: /home/cyb/models/Qwen3-1.7B
+model_name_or_path: ./models/Qwen3-1.7B
 quantization_bit: 4
 quantization_method: bitsandbytes
 
@@ -13,14 +13,14 @@ lora_dropout: 0.05
 lora_target: all
 
 ### dataset
-dataset_dir: /home/cyb/aworkdata/xiangmu/qwen/data/private
+dataset_dir: ./data/private
 dataset: ie_train,agent_distill_train
 template: qwen3_nothink
 cutoff_len: 1536
 preprocessing_num_workers: 4
 
 ### output
-output_dir: /home/cyb/aworkdata/xiangmu/qwen/outputs/qwen3_1.7b_qlora_joint
+output_dir: ./outputs/qwen3_1.7b_qlora_joint
 logging_steps: 10
 save_steps: 200
 plot_loss: true

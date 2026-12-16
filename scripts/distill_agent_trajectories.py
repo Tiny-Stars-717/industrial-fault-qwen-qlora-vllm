@@ -32,7 +32,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 PRIVATE_DIR = PROJECT_ROOT / "data" / "private"
 CACHE_PATH = PRIVATE_DIR / "distill_raw_cache.jsonl"
 OUT_PATH = PRIVATE_DIR / "agent_distill_train.json"
-TOKENIZER_DIR = Path("/home/cyb/models/Qwen3-1.7B")
+TOKENIZER_DIR = Path(os.getenv("BASE_MODEL_DIR", str(Path.home() / "models" / "Qwen3-1.7B")))
 
 OUT_OF_SCOPE_QUESTIONS = [
     "核反应堆冷却剂主泵轴承温度异常升高是什么原因？",

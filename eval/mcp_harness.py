@@ -16,7 +16,7 @@ from openai import OpenAI
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
-os.environ.setdefault("HF_HOME", "/home/cyb/.cache/huggingface")
+os.environ.setdefault("HF_HOME", str(Path.home() / ".cache" / "huggingface"))
 
 PRIVATE_DIR = PROJECT_ROOT / "data" / "private"
 TRIPLES_PATH = PRIVATE_DIR / "triples.json"

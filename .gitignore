@@ -4,6 +4,7 @@ data/private/
 
 # Training outputs, vector index & large weights
 outputs/
+models/
 chroma_db/
 *.safetensors
 *.gguf
