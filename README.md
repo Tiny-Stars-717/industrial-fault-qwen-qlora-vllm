@@ -32,7 +32,7 @@ flowchart LR
 - 将旧版分号拼接输出升级为标准 JSON 数组（`[{"head": ..., "relation": ..., "tail": ...}]`）。
 
 ### 2.2 Agent 工具调用轨迹蒸馏与 Rejection Sampling（`scripts/distill_agent_trajectories.py`）
-- 仅基于 `ie_train` 语料与图谱三元组构建 **789 条** 5 大类候选问题，接入 `MCPAgent` 的 4 个工具定义（`query_device_faults`、`query_fault_devices`、`verify_fault_relation`、`search_fault_cases`），调用 `Qwen/Qwen3-32B` 合成多轮推理轨迹。
+- 仅基于 `ie_train` 语料与图谱三元组构建 **789 条** 5 大类候选问题，接入 `MCPAgent` 的 4 个工具定义（`query_device_faults`、`query_fault_devices`、`verify_fault_relation`、`search_fault_cases`），调用云端 Teacher API（SiliconFlow `Qwen/Qwen3-32B`）合成多轮推理轨迹。
 - **Rejection Sampling 5 重过滤**（789 候选 → 保留 **482 条**高质量轨迹，过滤率 38.9%）：
   1. 工具调用参数必须为合法 JSON 且执行无报错；
   2. `false_premise`（半真半假核验）必须调用 `verify_fault_relation` 且明确否定错误前提并补充真实故障；
@@ -92,7 +92,6 @@ flowchart LR
 
 ```text
 qwen/
-├── PLAN.md                         # 完整执行计划书
 ├── README.md                       # 项目文档与实测报告
 ├── configs/                        # LLaMA-Factory QLoRA 训练配置
 │   ├── qwen3_1.7b_qlora_ie.yaml    # Exp 1：纯抽取微调
@@ -150,3 +149,9 @@ python eval/eval_ie.py --model fault-agent --label exp2_joint_qlora
 python eval/eval_agent_e2e.py --model fault-agent --label exp2_joint_qlora
 python eval/bench_vllm.py --model fault-agent --mode prefix_caching_on
 ```
+
+---
+
+## 6. 配套仓库
+
+- **在线 GraphRAG + MCP Agent 编排与 Streamlit 交互前端**：[industrial-fault-graphrag-mcp](https://github.com/Tiny-Stars-717/industrial-fault-graphrag-mcp)（本仓库微调后的 `vLLM` 服务可直接通过 OpenAI 兼容接口接入该前端与评测框架）。

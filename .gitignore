@@ -1,6 +1,7 @@
 # Private data & credentials
 data/private/
 .env
+PLAN.md
 
 # Training outputs, vector index & large weights
 outputs/
