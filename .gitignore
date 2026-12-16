@@ -1,0 +1,19 @@
+# Private data & credentials
+data/private/
+.env
+
+# Training outputs, vector index & large weights
+outputs/
+chroma_db/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.ckpt
+*.log
+
+# Python & environment
+__pycache__/
+.pytest_cache/
+.venv/
+wandb/

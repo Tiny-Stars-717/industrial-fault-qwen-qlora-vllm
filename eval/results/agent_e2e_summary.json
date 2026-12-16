@@ -1,0 +1,53 @@
+{
+  "exp0_base": {
+    "model": "qwen3-1.7b-base",
+    "label": "exp0_base",
+    "total_cases": 40,
+    "overall_accuracy": 0.7,
+    "answer_accuracy": 0.75,
+    "refusal_accuracy": 0.5,
+    "tool_call_success_rate": 1.0,
+    "avg_latency_sec": 1.829,
+    "category_accuracy": {
+      "false_premise": 0.2,
+      "fuzzy_colloquial": 0.4,
+      "out_of_scope": 0.5,
+      "reverse_lookup": 1.0,
+      "single_hop": 0.9167
+    }
+  },
+  "exp1_ie_qlora": {
+    "model": "fault-ie",
+    "label": "exp1_ie_qlora",
+    "total_cases": 40,
+    "overall_accuracy": 0.4,
+    "answer_accuracy": 0.4375,
+    "refusal_accuracy": 0.25,
+    "tool_call_success_rate": 0.6,
+    "avg_latency_sec": 1.178,
+    "category_accuracy": {
+      "false_premise": 0.2,
+      "fuzzy_colloquial": 0.4,
+      "out_of_scope": 0.25,
+      "reverse_lookup": 0.7,
+      "single_hop": 0.3333
+    }
+  },
+  "exp2_joint_qlora": {
+    "model": "fault-agent",
+    "label": "exp2_joint_qlora",
+    "total_cases": 40,
+    "overall_accuracy": 0.6,
+    "answer_accuracy": 0.6562,
+    "refusal_accuracy": 0.375,
+    "tool_call_success_rate": 0.85,
+    "avg_latency_sec": 1.565,
+    "category_accuracy": {
+      "false_premise": 0.2,
+      "fuzzy_colloquial": 0.2,
+      "out_of_scope": 0.375,
+      "reverse_lookup": 0.8,
+      "single_hop": 0.9167
+    }
+  }
+}

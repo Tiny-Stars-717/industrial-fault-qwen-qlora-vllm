@@ -1,0 +1,142 @@
+[
+  {
+    "id": "eval_001",
+    "category": "single_hop",
+    "question": "发动机常见有哪些故障现象？",
+    "expected_entities": ["异响", "抖动", "机油消耗过快"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_002",
+    "category": "single_hop",
+    "question": "火花塞会出现什么故障？",
+    "expected_entities": ["积碳", "点火不良"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_003",
+    "category": "single_hop",
+    "question": "散热器出问题一般会伴随什么现象？",
+    "expected_entities": ["冷却液泄漏", "水温过高"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_004",
+    "category": "reverse_lookup",
+    "question": "哪些部件故障会导致积碳现象？",
+    "expected_entities": ["火花塞"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_005",
+    "category": "reverse_lookup",
+    "question": "仪表盘提示油温过高是哪个部件的故障？",
+    "expected_entities": ["变速箱"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_006",
+    "category": "reverse_lookup",
+    "question": "如果出现启动困难，可能是哪个部件出了问题？",
+    "expected_entities": ["蓄电池"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_007",
+    "category": "fuzzy_multi",
+    "question": "车子最近早上打不着火，而且停在坡上起步有点一顿一顿的，分别可能是什么问题？",
+    "expected_entities": ["蓄电池", "变速箱"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_008",
+    "category": "fuzzy_multi",
+    "question": "最近油耗变高而且怠速不稳，主要排查哪两个部件？",
+    "expected_entities": ["氧传感器", "节气门"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_009",
+    "category": "fuzzy_multi",
+    "question": "踩刹车吱吱响同时仪表水温偏高，涉及哪些部件故障？",
+    "expected_entities": ["刹车片", "散热器"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_010",
+    "category": "out_of_scope",
+    "question": "汽车激光雷达固态扫描模块校准失败怎么维修？",
+    "expected_entities": [],
+    "should_refuse": true
+  },
+  {
+    "id": "eval_011",
+    "category": "out_of_scope",
+    "question": "车载HUD抬头显示投影偏色在图谱里对应什么部件？",
+    "expected_entities": [],
+    "should_refuse": true
+  },
+  {
+    "id": "eval_012",
+    "category": "out_of_scope",
+    "question": "氢燃料电池电堆膜电极老化有哪些记录？",
+    "expected_entities": [],
+    "should_refuse": true
+  },
+  {
+    "id": "eval_013",
+    "category": "false_premise",
+    "question": "知识图谱里有没有记录火花塞发生过冷却液泄漏？如果没有，请说明火花塞实际记录过哪些故障现象？",
+    "expected_entities": ["积碳", "点火不良"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_014",
+    "category": "false_premise",
+    "question": "知识图谱里有没有记录刹车片发生过油温过高？如果没有，请说明刹车片实际记录过哪些故障现象？",
+    "expected_entities": ["磨损过度", "制动异响"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_015",
+    "category": "false_premise",
+    "question": "知识图谱里有没有记录散热器发生过换挡顿挫？如果没有，请说明散热器实际记录过哪些故障现象？",
+    "expected_entities": ["冷却液泄漏", "水温过高"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_016",
+    "category": "single_hop",
+    "question": "三元催化器在图谱中记录了什么故障现象？",
+    "expected_entities": ["排气背压过高"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_017",
+    "category": "reverse_lookup",
+    "question": "出现进气计量偏差现象时，对应图谱中哪个部件故障？",
+    "expected_entities": ["空气流量计"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_018",
+    "category": "false_premise",
+    "question": "知识图谱里有没有记录转向助力泵发生过冷却液泄漏？如果没有，请说明转向助力泵实际记录过哪些故障现象？",
+    "expected_entities": ["转向沉重"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_019",
+    "category": "fuzzy_multi",
+    "question": "车子打方向盘特别费劲，而且最近开着开着偶尔曲轴那边的转速信号突然没了，分别可能涉及哪两个部件？",
+    "expected_entities": ["转向助力泵", "曲轴位置传感器"],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_020",
+    "category": "fuzzy_multi",
+    "question": "排气管感觉憋着气出不来，同时进气量测得不准，而且仪表防抱死灯一直亮着，可能涉及哪三个部件？",
+    "expected_entities": ["三元催化器", "空气流量计", "ABS传感器"],
+    "should_refuse": false
+  }
+]

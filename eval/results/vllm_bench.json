@@ -1,0 +1,18 @@
+{
+  "prefix_caching_on": {
+    "model": "fault-agent",
+    "mode": "prefix_caching_on",
+    "warmup_ttft_ms": 76.2,
+    "avg_ttft_ms": 39.9,
+    "avg_total_ms": 500.7,
+    "num_requests": 8
+  },
+  "prefix_caching_off": {
+    "model": "fault-agent",
+    "mode": "prefix_caching_off",
+    "warmup_ttft_ms": 203.1,
+    "avg_ttft_ms": 140.9,
+    "avg_total_ms": 601.6,
+    "num_requests": 8
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "exp0_base": {
+    "model": "qwen3-1.7b-base",
+    "label": "exp0_base",
+    "total_samples": 149,
+    "json_valid_rate": 0.7919,
+    "precision": 0.0,
+    "recall": 0.0,
+    "micro_f1": 0.0,
+    "avg_latency_sec": 5.456
+  },
+  "exp1_ie_qlora": {
+    "model": "fault-ie",
+    "label": "exp1_ie_qlora",
+    "total_samples": 149,
+    "json_valid_rate": 0.9732,
+    "precision": 0.5465,
+    "recall": 0.4459,
+    "micro_f1": 0.4911,
+    "avg_latency_sec": 2.154
+  },
+  "exp2_joint_qlora": {
+    "model": "fault-agent",
+    "label": "exp2_joint_qlora",
+    "total_samples": 149,
+    "json_valid_rate": 0.9597,
+    "precision": 0.5597,
+    "recall": 0.4168,
+    "micro_f1": 0.4778,
+    "avg_latency_sec": 2.015
+  }
+}
