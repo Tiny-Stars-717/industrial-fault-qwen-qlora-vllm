@@ -2,17 +2,17 @@
   "prefix_caching_on": {
     "model": "fault-agent",
     "mode": "prefix_caching_on",
-    "warmup_ttft_ms": 76.2,
-    "avg_ttft_ms": 39.9,
-    "avg_total_ms": 500.7,
+    "warmup_ttft_ms": 84.1,
+    "avg_ttft_ms": 50.4,
+    "avg_total_ms": 465.0,
     "num_requests": 8
   },
   "prefix_caching_off": {
     "model": "fault-agent",
     "mode": "prefix_caching_off",
-    "warmup_ttft_ms": 203.1,
-    "avg_ttft_ms": 140.9,
-    "avg_total_ms": 601.6,
+    "warmup_ttft_ms": 360.9,
+    "avg_ttft_ms": 300.7,
+    "avg_total_ms": 715.9,
     "num_requests": 8
   }
 }

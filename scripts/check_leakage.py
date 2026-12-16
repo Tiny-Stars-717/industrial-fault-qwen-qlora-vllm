@@ -56,9 +56,13 @@ def main() -> None:
         assert len(overlap) == 0, f"Text overlap between ie_train and ie_test: {len(overlap)}"
         print(f"[PASS] IE train/test texts disjoint (0 overlap)")
 
-    # 2. Check agent_distill_train vs eval_set
-    if distill_path.exists():
-        distill_items = json.loads(distill_path.read_text(encoding="utf-8"))
+    # 2. Check agent_distill_train & agent_distill_balanced vs eval_set
+    for fname in ("agent_distill_train.json", "agent_distill_balanced.json"):
+        p = PRIVATE_DIR / fname
+        if not p.exists():
+            print(f"[SKIP] {fname} not generated yet.")
+            continue
+        distill_items = json.loads(p.read_text(encoding="utf-8"))
         distill_questions = set()
         for item in distill_items:
             for msg in item.get("conversations", []):
@@ -67,20 +71,16 @@ def main() -> None:
                     break
 
         q_overlap = eval_questions & distill_questions
-        assert len(q_overlap) == 0, f"Question overlap with eval_set: {q_overlap}"
+        assert len(q_overlap) == 0, f"Question overlap with eval_set in {fname}: {q_overlap}"
 
-        # Check that no distilled question contains any eval question verbatim
-        entity_hits = 0
         for dq in distill_questions:
             for eq in eval_questions:
                 if eq in dq or dq in eq:
-                    raise AssertionError(f"Near-duplicate question detected: {dq} vs {eq}")
+                    raise AssertionError(f"Near-duplicate question in {fname}: {dq} vs {eq}")
         print(
-            f"[PASS] agent_distill_train ({len(distill_items)} samples) has 0 question overlap "
+            f"[PASS] {fname} ({len(distill_items)} samples) has 0 question overlap "
             f"with eval_set ({len(eval_items)} questions)."
         )
-    else:
-        print("[SKIP] agent_distill_train.json not generated yet.")
 
 
 if __name__ == "__main__":

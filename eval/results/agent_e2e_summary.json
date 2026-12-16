@@ -1,52 +1,52 @@
 {
   "exp0_base": {
-    "model": "qwen3-1.7b-base",
+    "model": "qwen3-4b-base",
     "label": "exp0_base",
     "total_cases": 40,
-    "overall_accuracy": 0.7,
+    "overall_accuracy": 0.65,
     "answer_accuracy": 0.75,
-    "refusal_accuracy": 0.5,
+    "refusal_accuracy": 0.25,
     "tool_call_success_rate": 1.0,
-    "avg_latency_sec": 1.829,
+    "avg_latency_sec": 1.895,
     "category_accuracy": {
-      "false_premise": 0.2,
-      "fuzzy_colloquial": 0.4,
-      "out_of_scope": 0.5,
+      "false_premise": 0.4,
+      "fuzzy_colloquial": 0.6,
+      "out_of_scope": 0.25,
       "reverse_lookup": 1.0,
-      "single_hop": 0.9167
+      "single_hop": 0.75
     }
   },
   "exp1_ie_qlora": {
     "model": "fault-ie",
     "label": "exp1_ie_qlora",
     "total_cases": 40,
-    "overall_accuracy": 0.4,
-    "answer_accuracy": 0.4375,
-    "refusal_accuracy": 0.25,
-    "tool_call_success_rate": 0.6,
-    "avg_latency_sec": 1.178,
+    "overall_accuracy": 0.525,
+    "answer_accuracy": 0.5625,
+    "refusal_accuracy": 0.375,
+    "tool_call_success_rate": 0.95,
+    "avg_latency_sec": 1.283,
     "category_accuracy": {
-      "false_premise": 0.2,
-      "fuzzy_colloquial": 0.4,
-      "out_of_scope": 0.25,
-      "reverse_lookup": 0.7,
-      "single_hop": 0.3333
+      "false_premise": 0.0,
+      "fuzzy_colloquial": 0.6,
+      "out_of_scope": 0.375,
+      "reverse_lookup": 1.0,
+      "single_hop": 0.4167
     }
   },
   "exp2_joint_qlora": {
     "model": "fault-agent",
     "label": "exp2_joint_qlora",
     "total_cases": 40,
-    "overall_accuracy": 0.6,
-    "answer_accuracy": 0.6562,
-    "refusal_accuracy": 0.375,
-    "tool_call_success_rate": 0.85,
-    "avg_latency_sec": 1.565,
+    "overall_accuracy": 0.8,
+    "answer_accuracy": 0.8438,
+    "refusal_accuracy": 0.625,
+    "tool_call_success_rate": 1.0,
+    "avg_latency_sec": 2.02,
     "category_accuracy": {
-      "false_premise": 0.2,
-      "fuzzy_colloquial": 0.2,
-      "out_of_scope": 0.375,
-      "reverse_lookup": 0.8,
+      "false_premise": 0.4,
+      "fuzzy_colloquial": 0.8,
+      "out_of_scope": 0.625,
+      "reverse_lookup": 1.0,
       "single_hop": 0.9167
     }
   }
