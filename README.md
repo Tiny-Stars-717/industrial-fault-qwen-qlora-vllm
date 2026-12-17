@@ -1,8 +1,6 @@
 # 面向工业故障诊断与 Agent 工具调用的 Qwen3-4B 蒸馏、QLoRA 微调与 vLLM 部署
 
-本项目构建了一套在**单卡 8GB 显存（RTX 4060 Laptop）**原生 Ubuntu 环境下可完整复现的垂直领域小模型工程闭环：从**结构化信息抽取（IE）数据构造**、**Teacher 模型多轮工具调用轨迹蒸馏与 Rejection Sampling 清洗**、**1:1 均衡配比下的 QLoRA 联合微调与消融实验**，到 **vLLM（4-bit AWQ + Dynamic LoRA + Prefix Caching）私有化部署**，最终接入 [`MCPAgent`](https://github.com/Tiny-Stars-717/industrial-fault-graphrag-mcp) 40 题 5 大类评测体系完成端到端闭环验证。
-
-> **双仓库联动**：本项目负责离线数据工程、模型微调与私有化推理服务；在线 GraphRAG + MCP 工具编排与 Streamlit 交互前端见配套仓库 `industrial-fault-graphrag-mcp`。
+本项目构建了一套在**单卡 8GB 显存（RTX 4060 Laptop）**原生 Ubuntu 环境下可完整复现的垂直领域小模型工程闭环：从**结构化信息抽取（IE）数据构造**、**Teacher 模型多轮工具调用轨迹蒸馏与 Rejection Sampling 清洗**、**1:1 均衡配比下的 QLoRA 联合微调与消融实验**，到 **vLLM（4-bit AWQ + Dynamic LoRA + Prefix Caching）私有化部署**，并在 40 题 5 大类端到端 Agent 评测集上完成闭环验证。
 
 ---
 
@@ -32,7 +30,7 @@ flowchart LR
 - 将旧版分号拼接输出升级为标准 JSON 数组（`[{"head": ..., "relation": ..., "tail": ...}]`）。
 
 ### 2.2 Agent 工具调用轨迹蒸馏与 1:1 均衡采样（`scripts/distill_agent_trajectories.py` & `scripts/build_balanced_agent_dataset.py`）
-- 仅基于 `ie_train` 语料与图谱三元组构建 5 大类候选问题，接入 `MCPAgent` 的 4 个工具定义（`query_device_faults`、`query_fault_devices`、`verify_fault_relation`、`search_fault_cases`），调用云端 Teacher API（SiliconFlow `Qwen/Qwen3-32B`）合成多轮推理轨迹，并对半真半假核验与库外拒答做定向强化蒸馏。
+- 仅基于 `ie_train` 语料与图谱三元组构建 5 大类候选问题，基于 4 个标准 MCP 故障诊断工具定义（`query_device_faults`、`query_fault_devices`、`verify_fault_relation`、`search_fault_cases`），调用云端 Teacher API（SiliconFlow `Qwen/Qwen3-32B`）合成多轮推理轨迹，并对半真半假核验与库外拒答做定向强化蒸馏。
 - **Rejection Sampling 5 重过滤**：
   1. 工具调用参数必须为合法 JSON 且执行无报错；
   2. `false_premise`（半真半假核验）必须同时调用 `verify_fault_relation` 核验并调用 `query_device_faults` 补充真实故障；
@@ -88,20 +86,18 @@ flowchart LR
 ```text
 qwen/
 ├── README.md                             # 项目文档与实测报告
-├── configs/                              # LLaMA-Factory QLoRA 训练配置（8GB 显存安全）
+├── configs/                              # LLaMA-Factory QLoRA 训练配置
 │   ├── qwen3_4b_qlora_ie.yaml            # Exp 1：纯抽取微调
 │   └── qwen3_4b_qlora_joint.yaml         # Exp 2：1:1 抽取 + Agent 轨迹联合微调
 ├── data/
-│   ├── sample/                           # 脱敏示例数据（可公开）
-│   └── private/                          # 私有数据与衍生训练集（已 gitignore）
+│   ├── sample/                           # 脱敏示例数据
+│   └── private/                          # 私有数据与衍生训练集
 ├── eval/                                 # 本地 MCP 评测夹具与评测脚本
 │   ├── mcp_harness.py
 │   ├── eval_ie.py
 │   ├── eval_agent_e2e.py
 │   ├── bench_vllm.py
-│   └── results/                          # 聚合评测指标 JSON（无私有文本）
-├── reference/
-│   └── convert_for_glm.py                # 旧版 ChatGLM-6B 转换脚本参照
+│   └── results/                          # 聚合评测指标 JSON
 └── scripts/                              # 数据工程与防泄露脚本
     ├── build_ie_dataset.py
     ├── distill_agent_trajectories.py
@@ -144,9 +140,3 @@ python eval/eval_ie.py --model fault-agent --label exp2_joint_qlora
 python eval/eval_agent_e2e.py --model fault-agent --label exp2_joint_qlora
 python eval/bench_vllm.py --model fault-agent --mode prefix_caching_on
 ```
-
----
-
-## 6. 配套仓库
-
-- **在线 GraphRAG + MCP Agent 编排与 Streamlit 交互前端**：[industrial-fault-graphrag-mcp](https://github.com/Tiny-Stars-717/industrial-fault-graphrag-mcp)（本仓库微调后的 `vLLM` 服务可直接通过 OpenAI 兼容接口接入该前端与评测框架）。

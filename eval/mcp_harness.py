@@ -1,4 +1,4 @@
-"""Self-contained local MCP tool & evaluation harness (mirrors MCPAgent without modifying it)."""
+"""Self-contained local MCP tool & evaluation harness."""
 
 from __future__ import annotations
 
@@ -448,7 +448,7 @@ def run_agent_loop(
 
 
 def score_case(item: dict[str, Any], resp: AgentResponse) -> dict[str, Any]:
-    """Score one evaluation item using the exact MCPAgent evaluator rules."""
+    """Score one evaluation item against structured fault-diagnosis rules."""
     should_refuse = bool(item.get("should_refuse", False))
     category = str(item.get("category", ""))
     expected = [str(e).strip() for e in item.get("expected_entities", []) if str(e).strip()]

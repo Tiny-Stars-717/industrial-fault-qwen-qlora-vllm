@@ -1,4 +1,4 @@
-### Qwen3-4B Pure IE QLoRA config (8GB VRAM safe)
+### Qwen3-4B Pure IE QLoRA config
 ### model
 model_name_or_path: ./models/Qwen3-4B
 quantization_bit: 4
