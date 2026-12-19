@@ -1,8 +1,28 @@
-# 面向工业故障诊断与 Agent 工具调用的 Qwen3-4B 蒸馏、QLoRA 微调与 vLLM 部署
+# Qwen3-4B | 信息抽取、工具调用与低显存部署
 
-本项目构建了一套在**单卡 8GB 显存（RTX 4060 Laptop）**原生 Ubuntu 环境下可完整复现的垂直领域小模型工程闭环：从**结构化信息抽取（IE）数据构造**、**Teacher 模型多轮工具调用轨迹蒸馏与 Rejection Sampling 清洗**、**1:1 均衡配比下的 QLoRA 联合微调与消融实验**，到 **vLLM（4-bit AWQ + Dynamic LoRA + Prefix Caching）私有化部署**，并在 40 题 5 大类端到端 Agent 评测集上完成闭环验证。
+在 RTX 4060 Laptop（8 GB）上，用 QLoRA 比较单任务与联合训练，观察结构化抽取和多轮工具调用能否同时改善。推理采用 vLLM、AWQ 与 LoRA。
 
----
+[训练配置](configs/) · [数据检查](scripts/check_leakage.py) · [评测汇总](eval/results/) · [推理测量](eval/bench_vllm.py)
+
+### 联合训练带来了什么？
+
+```mermaid
+xychart-beta
+    title "Agent tasks passed (40 questions)"
+    x-axis ["Base", "IE only", "Joint 1:1"]
+    y-axis "Passed" 0 --> 40
+    bar [26, 21, 32]
+```
+
+| 配置 | Agent 通过数 | 抽取 JSON 合法率 | 三元组 Micro-F1 |
+|---|---:|---:|---:|
+| 基座 | 26/40 | 83.22% | 0.00% |
+| 纯抽取 | 21/40 | **97.32%** | 49.06% |
+| 联合训练 | **32/40** | 95.97% | **49.49%** |
+
+联合训练比基座多通过 6 题。纯抽取的格式合规率最高，但格式正确不代表实体和关系正确。两个评测集分别有 40 题和 149 条样本，结果只适用于当前任务和判分规则。
+
+**无需 GPU 的公开验证**　用 Python 3.10+ 在仓库根目录运行 `python eval/report.py`，可从已发布的聚合 JSON 重建对比表。命令不访问网络，也不读取私有样本。完整训练需要自行准备获授权的语料、模型权重与推理服务，公开仓库无法直接重现私有实验。
 
 ## 1. 端到端系统架构
 
@@ -38,7 +58,7 @@ flowchart LR
   4. `single_hop / reverse_lookup / fuzzy_colloquial` 必须命中真实目标实体且不误拒答；
   5. 使用 `Qwen3-4B` Tokenizer 校验总长度 `<= 1,350 tokens`（适配 `cutoff_len: 1408`）。
 - **1:1 分层均衡采样**：从清洗池分层采样/过采样至 **1,267 条**（`single_hop: 300`、`reverse_lookup: 267`、`false_premise: 250`、`out_of_scope: 250`、`fuzzy_colloquial: 200`），与 `ie_train.json`（1,267 条）保持严格 **1:1 配比**，避免纯抽取样本压制工具调用能力。
-- **零泄露校验（`scripts/check_leakage.py`）**：已验证 `ie_train` 与 `ie_test` 无样本重合，且 `agent_distill_balanced.json`（1,267 条）与 `eval_set.json`（40 题）零题目交集。
+- **样本重叠检查（`scripts/check_leakage.py`）**：已验证 `ie_train` 与 `ie_test` 无样本重合，且 `agent_distill_balanced.json`（1,267 条）与 `eval_set.json`（40 题）零题目交集。
 
 ---
 
@@ -68,18 +88,20 @@ flowchart LR
 - **Exp 1（Pure IE）**：`single_hop` 41.7% | `reverse_lookup` 100.0% | `fuzzy_colloquial` 60.0% | `false_premise` 0.0% | `out_of_scope` 37.5%
 - **Exp 2（1:1 Joint）**：`single_hop` **91.7%** | `reverse_lookup` **100.0%** | `fuzzy_colloquial` **80.0%** | `false_premise` **40.0%** | `out_of_scope` **62.5%**
 
-### 表 3：vLLM `--enable-prefix-caching` 加速对比（`fault-agent`，8 条多轮 Agent 请求）
+### 表 3：vLLM `--enable-prefix-caching` 加速对比（`fault-agent`，8 条共享系统提示和工具定义的请求）
 
-| 推理配置 | Warmup TTFT | 稳态平均 TTFT | 平均总延迟 | TTFT 提速 |
+| 推理配置 | 预热首块 | 平均首块延迟 | 平均总延迟 | 首块提速 |
 | :--- | :---: | :---: | :---: | :---: |
 | Prefix Caching **OFF** | 360.9 ms | 300.7 ms | 715.9 ms | 1.00× |
 | Prefix Caching **ON** | **84.1 ms** | **50.4 ms** | **465.0 ms** | **5.97× (-83.2%)** |
 
-### 核心消融发现
-1. **纯 IE 微调引发灾难性遗忘**：Exp 1 仅训抽取后，端到端综合准确率从 65.0% 跌至 **52.5%**（`single_hop` 从 75.0% 跌至 41.7%，`false_premise` 跌至 0%）。
-2. **1:1 均衡联合微调全面超越基座**：Exp 2 将综合准确率拉升至 **80.0%**（**较 Base +15.0%，较 Pure IE +27.5%**），工具调用成功率保持 **100.0%**，库外拒答率提升 **2.5×**（25.0% → 62.5%），同时端到端延迟仅 **2.02s**（较云端 `Qwen3-8B` API 提速 **2.83×**）。
+**测量说明**　历史 [vllm_bench.json](eval/results/vllm_bench.json) 的 ttft 字段记录首个流式块，可能仅含角色信息。300.7 → 50.4 ms 是首块延迟降低 83.2%。新版脚本跳过空块，记录首个非空正文或工具名、参数片段的时间，单独写入 `eval/results/vllm_first_output.json`。这两个口径不能直接比较。
 
----
+### 结果边界
+
+- 单任务微调后，Agent 通过率从 65% 下降至 52.5%。这次对比不足以单独确定下降原因。
+- 联合训练达到 80%，比基座提高 15 个百分点。错误前提题仍为 40%，值得单独分析。
+- 云端 8B 模型仅供参照，网络环境与硬件不同。样本去重也不能排除语义相似的问题。
 
 ## 4. 目录结构
 
@@ -107,13 +129,17 @@ qwen/
 
 ---
 
-## 5. 快速复现指南
+## 5. 完整实验步骤（需自备数据和环境）
+
+请先核对各脚本输入路径、模型目录和训练配置。蒸馏步骤会调用外部模型，使用前须确认数据授权。不要提交原始数据、凭据、权重或逐题记录。
+
+测量缓存对照时，分别在服务端关闭和启用 prefix caching，核对服务启动日志后再执行测量。`--mode` 仅标记结果，不改变服务端配置。通过 `--repeats 3` 可重复三轮，每次运行预热一次。
 
 ```bash
 # 1. 构建结构化抽取数据集并注册 dataset_info.json
 python scripts/build_ie_dataset.py
 
-# 2. 蒸馏 Agent 轨迹（Rejection Sampling）并构建 1:1 均衡训练集 + 零泄露校验
+# 2. 蒸馏 Agent 轨迹（Rejection Sampling）并构建 1:1 均衡训练集 + 样本重叠检查
 python scripts/distill_agent_trajectories.py
 python scripts/build_balanced_agent_dataset.py
 python scripts/check_leakage.py

@@ -20,3 +20,18 @@ __pycache__/
 .venv/
 wandb/
 reference/
+
+# Local-only files. Tracked public fixtures remain versioned.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+Neo4j-*.txt
+/data/
+*.db
+*.sqlite*
+*.patch
+*.bundle
+*.jsonl
+/eval/results/
